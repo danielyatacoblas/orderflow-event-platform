@@ -13,8 +13,10 @@ increments rather than creating eight empty platforms.
 - [x] Saga reaction and inventory compensation flow.
 - [x] Payment authorization/rejection service.
 - [x] Fulfillment service and final tracking event.
-- [ ] Gateway, OIDC and React micro-frontends.
-- [ ] Observability, failure tests and release `v1.0.0`.
+- [x] Spring Cloud Gateway MVC and Prometheus metrics.
+- [ ] OIDC and production deployment manifests.
+- [ ] React micro-frontends (outside the current Java-only scope).
+- [ ] Failure-injection tests and release `v1.0.0`.
 
 ## J2–J8
 
