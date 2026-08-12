@@ -20,7 +20,8 @@ public class OutboxPublisherStore {
     @Transactional(readOnly = true)
     public List<PendingEvent> pendingEvents() {
         return repository.findTop50ByPublishedAtIsNullOrderByOccurredAtAsc().stream()
-                .map(entity -> new PendingEvent(entity.id, entity.aggregateId, entity.payload))
+                .map(entity -> new PendingEvent(
+                        entity.id, entity.aggregateId, entity.eventType, entity.payload))
                 .toList();
     }
 
@@ -30,5 +31,5 @@ public class OutboxPublisherStore {
         entity.publishedAt = clock.instant();
     }
 
-    public record PendingEvent(UUID id, UUID aggregateId, String payload) {}
+    public record PendingEvent(UUID id, UUID aggregateId, String eventType, String payload) {}
 }

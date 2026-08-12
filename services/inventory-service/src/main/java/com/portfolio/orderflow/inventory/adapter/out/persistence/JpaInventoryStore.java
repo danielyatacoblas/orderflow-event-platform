@@ -70,6 +70,26 @@ class JpaInventoryStore implements InventoryStore {
     }
 
     @Override
+    public void release(UUID orderId, List<OrderCreatedEvent.Line> lines) {
+        InventoryReservationJpaEntity reservation = reservations.findByOrderId(orderId)
+                .orElseThrow(() -> new IllegalStateException("Reservation not found for order " + orderId));
+        if ("RELEASED".equals(reservation.status)) {
+            return;
+        }
+        Map<String, Integer> released = lines.stream().collect(Collectors.toMap(
+                line -> line.sku().trim().toUpperCase(Locale.ROOT),
+                OrderCreatedEvent.Line::quantity,
+                Integer::sum));
+        Map<String, StockJpaEntity> locked = stocks.lockAllBySkuIn(released.keySet()).stream()
+                .collect(Collectors.toMap(stock -> stock.sku, Function.identity()));
+        if (locked.size() != released.size()) {
+            throw new IllegalStateException("Reserved stock row is missing during compensation");
+        }
+        released.forEach((sku, quantity) -> locked.get(sku).available += quantity);
+        reservation.status = "RELEASED";
+    }
+
+    @Override
     public void recordProcessed(UUID eventId, java.time.Instant processedAt) {
         ProcessedEventJpaEntity entity = new ProcessedEventJpaEntity();
         entity.id = eventId;

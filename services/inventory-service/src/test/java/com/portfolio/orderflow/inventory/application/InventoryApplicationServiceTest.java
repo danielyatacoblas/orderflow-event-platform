@@ -58,6 +58,9 @@ class InventoryApplicationServiceTest {
         }
 
         @Override
+        public void release(UUID orderId, List<OrderCreatedEvent.Line> lines) {}
+
+        @Override
         public void recordProcessed(UUID eventId, Instant processedAt) {
             processed.add(eventId);
         }

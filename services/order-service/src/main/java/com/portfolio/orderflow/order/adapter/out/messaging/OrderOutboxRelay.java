@@ -24,7 +24,7 @@ class OrderOutboxRelay {
         for (OutboxPublisherStore.PendingEvent event : store.pendingEvents()) {
             try {
                 kafkaTemplate
-                        .send(OrderKafkaTopics.ORDERS_TOPIC, event.aggregateId().toString(), event.payload())
+                        .send(topicFor(event.eventType()), event.aggregateId().toString(), event.payload())
                         .get(10, TimeUnit.SECONDS);
                 store.markPublished(event.id());
             } catch (InterruptedException exception) {
@@ -34,5 +34,14 @@ class OrderOutboxRelay {
                 throw new IllegalStateException("Could not publish order outbox event", exception);
             }
         }
+    }
+
+    private static String topicFor(String eventType) {
+        return switch (eventType) {
+            case "OrderCreated.v1" -> OrderKafkaTopics.ORDERS_TOPIC;
+            case "PaymentRequested.v1" -> OrderKafkaTopics.PAYMENT_REQUESTS_TOPIC;
+            case "InventoryReleaseRequested.v1" -> OrderKafkaTopics.INVENTORY_COMMANDS_TOPIC;
+            default -> throw new IllegalArgumentException("No topic configured for " + eventType);
+        };
     }
 }

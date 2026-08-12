@@ -12,6 +12,8 @@ public interface InventoryStore {
 
     ReservationAttempt reserve(UUID orderId, List<OrderCreatedEvent.Line> lines);
 
+    void release(UUID orderId, List<OrderCreatedEvent.Line> lines);
+
     void recordProcessed(UUID eventId, Instant processedAt);
 
     void appendOutbox(OutboxRecord event);
