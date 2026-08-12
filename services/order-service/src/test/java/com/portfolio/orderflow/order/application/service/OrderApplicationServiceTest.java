@@ -24,7 +24,7 @@ class OrderApplicationServiceTest {
         FakeOrderRepository orders = new FakeOrderRepository();
         FakeOutboxRepository outbox = new FakeOutboxRepository();
         Clock clock = Clock.fixed(Instant.parse("2026-08-11T12:00:00Z"), ZoneOffset.UTC);
-        OrderApplicationService service = new OrderApplicationService(orders, outbox, clock);
+        OrderApplicationService service = new OrderApplicationService(orders, outbox, ignored -> "{}", clock);
         var command = command("same-request");
 
         var first = service.create(command);

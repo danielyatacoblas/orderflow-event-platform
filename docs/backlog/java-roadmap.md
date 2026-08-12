@@ -8,8 +8,9 @@ increments rather than creating eight empty platforms.
 - [x] Order creation and lookup vertical slice.
 - [x] Idempotency key and PostgreSQL transactional outbox schema.
 - [x] PostgreSQL integration test with Testcontainers.
-- [ ] Outbox relay, Kafka, schema contract and idempotent consumer.
-- [ ] Inventory reservation and compensation flow.
+- [x] Outbox relay, Kafka, schema contract and idempotent consumer.
+- [x] Inventory reservation/rejection flow with concurrency-safe stock updates.
+- [ ] Saga reaction and inventory compensation flow.
 - [ ] Payment and fulfillment services.
 - [ ] Gateway, OIDC and React micro-frontends.
 - [ ] Observability, failure tests and release `v1.0.0`.
