@@ -1,6 +1,7 @@
 package com.portfolio.orderflow.inventory.application;
 
 import com.portfolio.orderflow.contracts.InventoryRejectedEvent;
+import com.portfolio.orderflow.contracts.InventoryReleaseRequestedEvent;
 import com.portfolio.orderflow.contracts.InventoryReservedEvent;
 import com.portfolio.orderflow.contracts.OrderCreatedEvent;
 import java.time.Clock;
@@ -53,6 +54,16 @@ public class InventoryApplicationService {
                     serialize(response),
                     now));
         }
+        store.recordProcessed(event.eventId(), now);
+    }
+
+    @Transactional
+    public void handleRelease(InventoryReleaseRequestedEvent event) {
+        if (store.wasProcessed(event.eventId())) {
+            return;
+        }
+        Instant now = clock.instant();
+        store.release(event.orderId(), event.lines());
         store.recordProcessed(event.eventId(), now);
     }
 

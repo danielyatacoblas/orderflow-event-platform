@@ -17,11 +17,15 @@ The current development increment demonstrates:
 - `OrderCreated` publication to Apache Kafka through an outbox relay.
 - Idempotent inventory consumption, pessimistic stock locking and a second
   transactional outbox for `InventoryReserved`/`InventoryRejected`.
+- Choreographed order saga: inventory reservation, payment authorization and
+  payment rejection with asynchronous inventory compensation.
+- Independent `payment-service` database with pessimistic credit locking,
+  idempotent consumption and payment outbox.
 - Hexagonal boundaries between use cases, domain and persistence adapters.
 - Shared versioned event contracts, unit/integration tests, health endpoints,
   Docker Compose and CI.
 
-Payment, fulfillment, saga state, gateway and React micro-frontends remain
+Fulfillment, gateway and React micro-frontends remain
 planned increments and are not represented as completed work.
 
 ## Requirements
@@ -35,9 +39,10 @@ No global Maven or Gradle installation is required after the wrapper exists.
 ## Run locally
 
 ```bash
-docker compose up -d postgres inventory-postgres kafka
+docker compose up -d postgres inventory-postgres payment-postgres kafka
 ./gradlew :services:order-service:bootRun
 ./gradlew :services:inventory-service:bootRun
+./gradlew :services:payment-service:bootRun
 ```
 
 On Windows PowerShell use `gradlew.bat`.
@@ -64,6 +69,16 @@ curl -X PUT http://localhost:8082/api/v1/inventory/SKU-PORTFOLIO \
   -d '{"available":10}'
 ```
 
+Load available credit for the customer through the payment service on port
+`8083`:
+
+```bash
+curl -X PUT \
+  http://localhost:8083/api/v1/payments/accounts/a8058f91-bdeb-4bd7-b054-3c069d6e7d16 \
+  -H "Content-Type: application/json" \
+  -d '{"availableCredit":100.00}'
+```
+
 Retrying the same request returns the existing order and does not insert a
 second outbox event. The inventory consumer reserves the stock once even if
 Kafka redelivers the event.
@@ -80,6 +95,7 @@ Kafka redelivers the event.
 contracts/                Shared immutable Kafka event contracts
 services/order-service/   Order API and OrderCreated publisher
 services/inventory-service/ Inventory API and idempotent reservation consumer
+services/payment-service/ Credit authorization and payment event publisher
 docs/adr/                 Architecture decisions
 docs/backlog/             Evidence-based Java roadmap
 .github/workflows/        CI checks
