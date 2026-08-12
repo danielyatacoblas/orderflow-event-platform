@@ -6,7 +6,7 @@ intentionally postponed.
 
 ## Current status
 
-The current development increment demonstrates:
+The executable Java backend MVP demonstrates:
 
 - Multi-project Gradle build with a reproducible Java 21 toolchain.
 - Spring Boot 4.1 and PostgreSQL with Flyway migrations.
@@ -23,12 +23,15 @@ The current development increment demonstrates:
   idempotent consumption and payment outbox.
 - Idempotent fulfillment creation with a unique tracking code and final
   `FULFILLED` order transition.
+- Spring Cloud Gateway Server Web MVC on port `8080`, using the release train
+  compatible with Spring Boot 4.1.
+- Prometheus metrics from the gateway and every business service.
 - Hexagonal boundaries between use cases, domain and persistence adapters.
 - Shared versioned event contracts, unit/integration tests, health endpoints,
   Docker Compose and CI.
 
-Gateway and React micro-frontends remain
-planned increments and are not represented as completed work.
+OIDC, deployment manifests and React micro-frontends are production-hardening
+increments. React is intentionally outside this Java-only delivery.
 
 ## Requirements
 
@@ -47,6 +50,7 @@ docker compose up -d postgres inventory-postgres payment-postgres \
 ./gradlew :services:inventory-service:bootRun
 ./gradlew :services:payment-service:bootRun
 ./gradlew :services:fulfillment-service:bootRun
+./gradlew :services:api-gateway:bootRun
 ```
 
 On Windows PowerShell use `gradlew.bat`.
@@ -54,7 +58,7 @@ On Windows PowerShell use `gradlew.bat`.
 Create an order:
 
 ```bash
-curl -i http://localhost:8081/api/v1/orders \
+curl -i http://localhost:8080/api/v1/orders \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: demo-order-001" \
   -d '{
@@ -101,6 +105,7 @@ services/order-service/   Order API and OrderCreated publisher
 services/inventory-service/ Inventory API and idempotent reservation consumer
 services/payment-service/ Credit authorization and payment event publisher
 services/fulfillment-service/ Dispatch creation and tracking
+services/api-gateway/      Public routing and Prometheus endpoint
 docs/adr/                 Architecture decisions
 docs/backlog/             Evidence-based Java roadmap
 .github/workflows/        CI checks
