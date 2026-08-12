@@ -15,6 +15,14 @@ spring:
           time_zone: UTC
   flyway:
     enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
 
 server:
   port: ${ORDER_SERVICE_PORT:8081}
@@ -30,3 +38,8 @@ management:
       probes:
         enabled: true
       show-details: when_authorized
+
+orderflow:
+  outbox:
+    enabled: ${ORDER_OUTBOX_ENABLED:true}
+    interval-ms: ${ORDER_OUTBOX_INTERVAL_MS:500}

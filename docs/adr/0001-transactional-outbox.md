@@ -13,9 +13,9 @@ does not exist.
 ## Decision
 
 `order-service` writes the order and an outbox row in the same PostgreSQL
-transaction. A later increment will publish pending rows to Kafka and mark them
-as published. Consumers must still be idempotent because delivery is at least
-once.
+transaction. A scheduled relay publishes pending rows to Kafka, waits for the
+broker acknowledgement and only then marks them as published. Consumers remain
+idempotent because delivery is at least once.
 
 ## Consequences
 

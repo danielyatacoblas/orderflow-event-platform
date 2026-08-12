@@ -12,3 +12,8 @@ plugins {
 rootProject.name = 'orderflow-event-platform'
 
 include 'services:order-service'
+include 'services:inventory-service'
+include 'services:payment-service'
+include 'services:fulfillment-service'
+include 'services:api-gateway'
+include 'contracts'

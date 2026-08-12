@@ -2,8 +2,10 @@ package com.portfolio.orderflow.order.application.service;
 
 import com.portfolio.orderflow.order.application.port.in.CreateOrderUseCase;
 import com.portfolio.orderflow.order.application.port.in.GetOrderQuery;
+import com.portfolio.orderflow.order.application.port.out.EventSerializer;
 import com.portfolio.orderflow.order.application.port.out.OrderRepository;
 import com.portfolio.orderflow.order.application.port.out.OutboxEventRepository;
+import com.portfolio.orderflow.contracts.OrderCreatedEvent;
 import com.portfolio.orderflow.order.domain.Order;
 import com.portfolio.orderflow.order.domain.OrderLine;
 import com.portfolio.orderflow.order.domain.OutboxEvent;
@@ -20,12 +22,17 @@ public class OrderApplicationService implements CreateOrderUseCase, GetOrderQuer
 
     private final OrderRepository orderRepository;
     private final OutboxEventRepository outboxEventRepository;
+    private final EventSerializer eventSerializer;
     private final Clock clock;
 
     public OrderApplicationService(
-            OrderRepository orderRepository, OutboxEventRepository outboxEventRepository, Clock clock) {
+            OrderRepository orderRepository,
+            OutboxEventRepository outboxEventRepository,
+            EventSerializer eventSerializer,
+            Clock clock) {
         this.orderRepository = orderRepository;
         this.outboxEventRepository = outboxEventRepository;
+        this.eventSerializer = eventSerializer;
         this.clock = clock;
     }
 
@@ -45,12 +52,22 @@ public class OrderApplicationService implements CreateOrderUseCase, GetOrderQuer
                 UUID.randomUUID(), command.customerId(), command.idempotencyKey(), lines, now);
 
         Order saved = orderRepository.save(order);
+        UUID eventId = UUID.randomUUID();
+        OrderCreatedEvent event = new OrderCreatedEvent(
+                eventId,
+                saved.id(),
+                saved.customerId(),
+                saved.total(),
+                saved.lines().stream()
+                        .map(line -> new OrderCreatedEvent.Line(line.sku(), line.quantity()))
+                        .toList(),
+                now);
         outboxEventRepository.append(new OutboxEvent(
-                UUID.randomUUID(),
+                eventId,
                 "Order",
                 saved.id(),
                 "OrderCreated.v1",
-                orderCreatedPayload(saved),
+                eventSerializer.serialize(event),
                 now));
 
         return new CreateResult(saved, true);
@@ -62,9 +79,4 @@ public class OrderApplicationService implements CreateOrderUseCase, GetOrderQuer
         return orderRepository.findById(orderId);
     }
 
-    private static String orderCreatedPayload(Order order) {
-        return "{\"orderId\":\"" + order.id()
-                + "\",\"customerId\":\"" + order.customerId()
-                + "\",\"total\":" + order.total().toPlainString() + "}";
-    }
 }

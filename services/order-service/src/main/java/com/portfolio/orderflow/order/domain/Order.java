@@ -65,6 +65,22 @@ public final class Order {
                 .setScale(2, RoundingMode.HALF_UP);
     }
 
+    public Order transitionTo(OrderStatus nextStatus) {
+        Objects.requireNonNull(nextStatus, "nextStatus is required");
+        boolean valid = switch (status) {
+            case PENDING -> nextStatus == OrderStatus.INVENTORY_RESERVED
+                    || nextStatus == OrderStatus.REJECTED_INVENTORY;
+            case INVENTORY_RESERVED -> nextStatus == OrderStatus.PAID
+                    || nextStatus == OrderStatus.REJECTED_PAYMENT;
+            case PAID -> nextStatus == OrderStatus.FULFILLED;
+            case REJECTED_INVENTORY, REJECTED_PAYMENT, FULFILLED -> false;
+        };
+        if (!valid) {
+            throw new IllegalStateException("Invalid order transition from " + status + " to " + nextStatus);
+        }
+        return new Order(id, customerId, idempotencyKey, nextStatus, lines, createdAt);
+    }
+
     public UUID id() {
         return id;
     }
