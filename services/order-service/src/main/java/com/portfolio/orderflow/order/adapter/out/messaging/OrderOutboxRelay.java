@@ -41,6 +41,7 @@ class OrderOutboxRelay {
             case "OrderCreated.v1" -> OrderKafkaTopics.ORDERS_TOPIC;
             case "PaymentRequested.v1" -> OrderKafkaTopics.PAYMENT_REQUESTS_TOPIC;
             case "InventoryReleaseRequested.v1" -> OrderKafkaTopics.INVENTORY_COMMANDS_TOPIC;
+            case "FulfillmentRequested.v1" -> OrderKafkaTopics.FULFILLMENT_REQUESTS_TOPIC;
             default -> throw new IllegalArgumentException("No topic configured for " + eventType);
         };
     }

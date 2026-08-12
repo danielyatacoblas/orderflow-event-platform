@@ -72,7 +72,8 @@ public final class Order {
                     || nextStatus == OrderStatus.REJECTED_INVENTORY;
             case INVENTORY_RESERVED -> nextStatus == OrderStatus.PAID
                     || nextStatus == OrderStatus.REJECTED_PAYMENT;
-            case REJECTED_INVENTORY, PAID, REJECTED_PAYMENT -> false;
+            case PAID -> nextStatus == OrderStatus.FULFILLED;
+            case REJECTED_INVENTORY, REJECTED_PAYMENT, FULFILLED -> false;
         };
         if (!valid) {
             throw new IllegalStateException("Invalid order transition from " + status + " to " + nextStatus);

@@ -12,7 +12,7 @@ increments rather than creating eight empty platforms.
 - [x] Inventory reservation/rejection flow with concurrency-safe stock updates.
 - [x] Saga reaction and inventory compensation flow.
 - [x] Payment authorization/rejection service.
-- [ ] Fulfillment service.
+- [x] Fulfillment service and final tracking event.
 - [ ] Gateway, OIDC and React micro-frontends.
 - [ ] Observability, failure tests and release `v1.0.0`.
 

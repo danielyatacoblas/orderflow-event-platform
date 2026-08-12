@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: fulfillment-service
+  datasource:
+    url: ${FULFILLMENT_DB_URL:jdbc:postgresql://localhost:5435/fulfillment}
+    username: ${FULFILLMENT_DB_USER:fulfillment}
+    password: ${FULFILLMENT_DB_PASSWORD:fulfillment}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      enable-auto-commit: false
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+
+server:
+  port: ${FULFILLMENT_SERVICE_PORT:8084}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+
+orderflow:
+  outbox:
+    enabled: ${FULFILLMENT_OUTBOX_ENABLED:true}
+    interval-ms: ${FULFILLMENT_OUTBOX_INTERVAL_MS:500}
