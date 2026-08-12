@@ -1,0 +1,10 @@
+flowchart LR
+    A[Create order] --> B[Validate idempotency]
+    B --> C[Persist order]
+    C --> D[Publish OrderCreated]
+    D --> E[Reserve inventory]
+    E --> F[Authorize payment]
+    F --> G[Prepare fulfillment]
+    G --> H[Order completed]
+    E -. failure .-> X[Compensate and reject]
+    F -. failure .-> X

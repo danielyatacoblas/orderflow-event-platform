@@ -1,0 +1,15 @@
+flowchart LR
+    U[React Operations Console] --> G[Spring Cloud Gateway]
+    G --> O[Order Service]
+    G --> I[Inventory Service]
+    G --> P[Payment Service]
+    G --> F[Fulfillment Service]
+    O --> K[(Kafka)]
+    I --> K
+    P --> K
+    F --> K
+    O --> DB[(PostgreSQL)]
+    I --> DB
+    P --> DB
+    F --> DB
+    K --> OBS[Observability]
