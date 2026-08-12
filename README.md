@@ -6,33 +6,38 @@ intentionally postponed.
 
 ## Current status
 
-Version `0.1.0-SNAPSHOT` is a walking skeleton, not the finished platform. It
-currently demonstrates:
+The current development increment demonstrates:
 
 - Multi-project Gradle build with a reproducible Java 21 toolchain.
 - Spring Boot 4.1 and PostgreSQL with Flyway migrations.
 - `POST /api/v1/orders` and `GET /api/v1/orders/{id}`.
+- Inventory administration through `PUT` and `GET /api/v1/inventory/{sku}`.
 - Idempotent create requests through the `Idempotency-Key` header.
 - Order and outbox event persisted in the same transaction.
+- `OrderCreated` publication to Apache Kafka through an outbox relay.
+- Idempotent inventory consumption, pessimistic stock locking and a second
+  transactional outbox for `InventoryReserved`/`InventoryRejected`.
 - Hexagonal boundaries between use cases, domain and persistence adapters.
-- Unit tests, health endpoints, Docker Compose and CI.
+- Shared versioned event contracts, unit/integration tests, health endpoints,
+  Docker Compose and CI.
 
-Kafka, inventory, payment, fulfillment, gateway and React micro-frontends are
+Payment, fulfillment, saga state, gateway and React micro-frontends remain
 planned increments and are not represented as completed work.
 
 ## Requirements
 
 - Java 17 or newer to launch Gradle. The wrapper downloads a Java 21 toolchain
   into the Gradle user cache when JDK 21 is not installed.
-- Docker Desktop for PostgreSQL.
+- Docker Desktop for PostgreSQL and Kafka.
 
 No global Maven or Gradle installation is required after the wrapper exists.
 
 ## Run locally
 
 ```bash
-docker compose up -d postgres
+docker compose up -d postgres inventory-postgres kafka
 ./gradlew :services:order-service:bootRun
+./gradlew :services:inventory-service:bootRun
 ```
 
 On Windows PowerShell use `gradlew.bat`.
@@ -51,8 +56,17 @@ curl -i http://localhost:8081/api/v1/orders \
   }'
 ```
 
+Before creating it, load stock through the inventory service on port `8082`:
+
+```bash
+curl -X PUT http://localhost:8082/api/v1/inventory/SKU-PORTFOLIO \
+  -H "Content-Type: application/json" \
+  -d '{"available":10}'
+```
+
 Retrying the same request returns the existing order and does not insert a
-second outbox event.
+second outbox event. The inventory consumer reserves the stock once even if
+Kafka redelivers the event.
 
 ## Verify
 
@@ -63,11 +77,13 @@ second outbox event.
 ## Repository map
 
 ```text
-services/order-service/   Executable order vertical slice
+contracts/                Shared immutable Kafka event contracts
+services/order-service/   Order API and OrderCreated publisher
+services/inventory-service/ Inventory API and idempotent reservation consumer
 docs/adr/                 Architecture decisions
 docs/backlog/             Evidence-based Java roadmap
 .github/workflows/        CI checks
-compose.yaml              Local PostgreSQL
+compose.yaml              Local PostgreSQL databases and Apache Kafka
 ```
 
 ## GitFlow
@@ -77,5 +93,6 @@ compose.yaml              Local PostgreSQL
 - `feature/*`: short-lived implementation branches.
 - `release/*` and `hotfix/*`: stabilization and production fixes.
 
-The repository will receive tag `v0.1.0` only after the build, tests and local
-database flow are verified.
+Tag `v0.1.0` records the initial order-service baseline. Event-driven increments
+are integrated into `develop` through `feature/*` branches before the next
+release is cut.
