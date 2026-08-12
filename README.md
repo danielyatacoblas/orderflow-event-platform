@@ -21,11 +21,13 @@ The current development increment demonstrates:
   payment rejection with asynchronous inventory compensation.
 - Independent `payment-service` database with pessimistic credit locking,
   idempotent consumption and payment outbox.
+- Idempotent fulfillment creation with a unique tracking code and final
+  `FULFILLED` order transition.
 - Hexagonal boundaries between use cases, domain and persistence adapters.
 - Shared versioned event contracts, unit/integration tests, health endpoints,
   Docker Compose and CI.
 
-Fulfillment, gateway and React micro-frontends remain
+Gateway and React micro-frontends remain
 planned increments and are not represented as completed work.
 
 ## Requirements
@@ -39,10 +41,12 @@ No global Maven or Gradle installation is required after the wrapper exists.
 ## Run locally
 
 ```bash
-docker compose up -d postgres inventory-postgres payment-postgres kafka
+docker compose up -d postgres inventory-postgres payment-postgres \
+  fulfillment-postgres kafka
 ./gradlew :services:order-service:bootRun
 ./gradlew :services:inventory-service:bootRun
 ./gradlew :services:payment-service:bootRun
+./gradlew :services:fulfillment-service:bootRun
 ```
 
 On Windows PowerShell use `gradlew.bat`.
@@ -96,6 +100,7 @@ contracts/                Shared immutable Kafka event contracts
 services/order-service/   Order API and OrderCreated publisher
 services/inventory-service/ Inventory API and idempotent reservation consumer
 services/payment-service/ Credit authorization and payment event publisher
+services/fulfillment-service/ Dispatch creation and tracking
 docs/adr/                 Architecture decisions
 docs/backlog/             Evidence-based Java roadmap
 .github/workflows/        CI checks

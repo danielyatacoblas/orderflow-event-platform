@@ -5,5 +5,6 @@ public enum OrderStatus {
     INVENTORY_RESERVED,
     REJECTED_INVENTORY,
     PAID,
-    REJECTED_PAYMENT
+    REJECTED_PAYMENT,
+    FULFILLED
 }

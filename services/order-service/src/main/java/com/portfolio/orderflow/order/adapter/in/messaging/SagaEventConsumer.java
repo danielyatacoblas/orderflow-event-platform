@@ -1,6 +1,7 @@
 package com.portfolio.orderflow.order.adapter.in.messaging;
 
 import com.portfolio.orderflow.contracts.InventoryRejectedEvent;
+import com.portfolio.orderflow.contracts.FulfillmentCompletedEvent;
 import com.portfolio.orderflow.contracts.InventoryReservedEvent;
 import com.portfolio.orderflow.contracts.PaymentAuthorizedEvent;
 import com.portfolio.orderflow.contracts.PaymentRejectedEvent;
@@ -36,5 +37,11 @@ class SagaEventConsumer {
         } else {
             saga.onPaymentRejected(objectMapper.readValue(payload, PaymentRejectedEvent.class));
         }
+    }
+
+    @KafkaListener(topics = "orderflow.fulfillment.v1", groupId = "order-saga-fulfillment-v1")
+    void consumeFulfillment(String payload) throws JacksonException {
+        saga.onFulfillmentCompleted(
+                objectMapper.readValue(payload, FulfillmentCompletedEvent.class));
     }
 }

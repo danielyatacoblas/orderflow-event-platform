@@ -13,6 +13,8 @@ class OrderKafkaTopics {
     static final String INVENTORY_COMMANDS_TOPIC = "orderflow.inventory-commands.v1";
     static final String INVENTORY_EVENTS_TOPIC = "orderflow.inventory.v1";
     static final String PAYMENT_EVENTS_TOPIC = "orderflow.payments.v1";
+    static final String FULFILLMENT_REQUESTS_TOPIC = "orderflow.fulfillment-requests.v1";
+    static final String FULFILLMENT_EVENTS_TOPIC = "orderflow.fulfillment.v1";
 
     @Bean
     NewTopic ordersTopic() {
@@ -37,5 +39,15 @@ class OrderKafkaTopics {
     @Bean
     NewTopic paymentEventsTopic() {
         return TopicBuilder.name(PAYMENT_EVENTS_TOPIC).partitions(3).replicas(1).build();
+    }
+
+    @Bean
+    NewTopic fulfillmentRequestsTopic() {
+        return TopicBuilder.name(FULFILLMENT_REQUESTS_TOPIC).partitions(3).replicas(1).build();
+    }
+
+    @Bean
+    NewTopic fulfillmentEventsTopic() {
+        return TopicBuilder.name(FULFILLMENT_EVENTS_TOPIC).partitions(3).replicas(1).build();
     }
 }

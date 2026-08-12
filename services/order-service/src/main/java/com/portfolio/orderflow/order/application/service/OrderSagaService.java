@@ -1,6 +1,8 @@
 package com.portfolio.orderflow.order.application.service;
 
 import com.portfolio.orderflow.contracts.InventoryRejectedEvent;
+import com.portfolio.orderflow.contracts.FulfillmentCompletedEvent;
+import com.portfolio.orderflow.contracts.FulfillmentRequestedEvent;
 import com.portfolio.orderflow.contracts.InventoryReleaseRequestedEvent;
 import com.portfolio.orderflow.contracts.InventoryReservedEvent;
 import com.portfolio.orderflow.contracts.OrderCreatedEvent;
@@ -72,7 +74,33 @@ public class OrderSagaService {
             return;
         }
         Instant now = clock.instant();
-        orders.save(requiredOrder(event.orderId()).transitionTo(OrderStatus.PAID));
+        Order order = requiredOrder(event.orderId()).transitionTo(OrderStatus.PAID);
+        orders.save(order);
+        UUID fulfillmentEventId = UUID.randomUUID();
+        var fulfillment = new FulfillmentRequestedEvent(
+                fulfillmentEventId,
+                order.id(),
+                order.customerId(),
+                order.lines().stream()
+                        .map(line -> new OrderCreatedEvent.Line(line.sku(), line.quantity()))
+                        .toList(),
+                now);
+        append(
+                fulfillmentEventId,
+                order.id(),
+                "FulfillmentRequested.v1",
+                fulfillment,
+                now);
+        processedEvents.recordProcessed(event.eventId(), now);
+    }
+
+    @Transactional
+    public void onFulfillmentCompleted(FulfillmentCompletedEvent event) {
+        if (processedEvents.wasProcessed(event.eventId())) {
+            return;
+        }
+        Instant now = clock.instant();
+        orders.save(requiredOrder(event.orderId()).transitionTo(OrderStatus.FULFILLED));
         processedEvents.recordProcessed(event.eventId(), now);
     }
 
