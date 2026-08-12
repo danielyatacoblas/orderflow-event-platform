@@ -1,0 +1,10 @@
+import type { Project } from './types';
+export const project:Project={
+ name:'OrderFlow',initials:'OF',eyebrow:'COMERCIO OMNICANAL · EVENT DRIVEN',accent:'#55d6be',description:'Supervisa pedidos, reservas, pagos y despacho sobre una saga distribuida con trazabilidad extremo a extremo.',
+ nav:['Centro de control','Pedidos','Inventario','Pagos','Fulfillment'],healthUrl:'/actuator/health',actionLabel:'Crear pedido demo',actionNote:'Usa idempotencia y atraviesa la API Gateway.',
+ action:{url:'/api/v1/orders',method:'POST',headers:{'Idempotency-Key':'ui-order-20260812'},body:{customerId:'11111111-1111-1111-1111-111111111111',lines:[{sku:'LAPTOP-PRO-14',quantity:1,unitPrice:2499.90}]}},
+ metrics:[{label:'Pedidos hoy',value:'1,284',trend:'+12.8%',tone:'good'},{label:'Saga completada',value:'98.7%',trend:'+1.4%',tone:'good'},{label:'Latencia p95',value:'184 ms',trend:'−23 ms',tone:'info'},{label:'Compensaciones',value:'14',trend:'1.1%',tone:'warn'}],
+ stages:[{label:'Pedido creado',detail:'OrderCreated v1'},{label:'Stock reservado',detail:'Inventory · 42 ms'},{label:'Pago autorizado',detail:'Payment · 81 ms'},{label:'Listo para despacho',detail:'Fulfillment'}],
+ rows:[{id:'ORD-8F24A1',primary:'Lucía Mendoza',secondary:'2 productos · Lima',status:'Confirmado',amount:'S/ 2,749.80',time:'hace 18 s'},{id:'ORD-7B11D9',primary:'Marco Salas',secondary:'1 producto · Arequipa',status:'En despacho',amount:'S/ 899.00',time:'hace 2 min'},{id:'ORD-93C8E0',primary:'Valeria Cruz',secondary:'3 productos · Cusco',status:'Compensado',amount:'S/ 1,249.50',time:'hace 7 min'},{id:'ORD-6A20F4',primary:'Diego Torres',secondary:'1 producto · Lima',status:'Procesando',amount:'S/ 3,199.00',time:'hace 11 min'}],
+ activity:[{title:'Pago autorizado',detail:'ORD-8F24A1 · Visa •••• 8842',time:'18 s'},{title:'Reserva confirmada',detail:'WH-LIM-02 · 2 unidades',time:'1 min'},{title:'Saga compensada',detail:'Stock liberado por rechazo',time:'7 min'},{title:'Consumidor recuperado',detail:'Lag regresó a cero',time:'14 min'}],technology:['Java 21','Spring Boot 4','Kafka 4','PostgreSQL','React 19']
+};

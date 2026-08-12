@@ -1,8 +1,37 @@
 # OrderFlow Event Platform
 
-Java 21 and Spring Boot platform for omnichannel order orchestration. This is
-the first executable project from the Java-only portfolio roadmap. Flutter is
-intentionally postponed.
+## Objetivo del proyecto
+
+Demostrar una plataforma Full Stack de comercio omnicanal capaz de coordinar
+pedidos, inventario, pagos y despacho mediante microservicios Java 21, eventos
+Kafka, consistencia eventual e idempotencia. La consola React permite observar
+la saga, sus métricas y compensaciones desde una interfaz responsiva.
+
+## Evidencia visual
+
+![Consola de operaciones OrderFlow](docs/screenshots/dashboard-desktop.png)
+
+| Arquitectura | Flujo funcional | GitFlow |
+|---|---|---|
+| ![Arquitectura](diagrams/rendered/architecture.svg) | ![Flujo](diagrams/rendered/flow.svg) | ![GitFlow](diagrams/rendered/gitflow.svg) |
+
+También se incluye la [captura móvil](docs/screenshots/dashboard-mobile.png) y
+la fuente reproducible de cada diagrama en [diagrams](diagrams).
+
+## Consola web
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Vite publica la consola en `http://localhost:5173` y redirige las llamadas al
+gateway `http://localhost:8080`. Si el backend no está iniciado, la interfaz
+lo indica y conserva fixtures sintéticos para la demostración visual.
+
+Java 21 and Spring Boot platform for omnichannel order orchestration, part of
+the eight-project Java portfolio. Flutter remains intentionally postponed.
 
 ## Current status
 
@@ -30,8 +59,8 @@ The executable Java backend MVP demonstrates:
 - Shared versioned event contracts, unit/integration tests, health endpoints,
   Docker Compose and CI.
 
-OIDC, deployment manifests and React micro-frontends are production-hardening
-increments. React is intentionally outside this Java-only delivery.
+OIDC, deployment manifests and la separación en micro-frontends desplegables
+de forma independiente quedan como incrementos de endurecimiento productivo.
 
 ## Requirements
 
