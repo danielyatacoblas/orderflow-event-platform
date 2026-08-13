@@ -13,7 +13,7 @@ eventos Kafka, una saga distribuida y una consola operativa en tiempo real.</i><
   <img src="https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot 4.1">
   <img src="https://img.shields.io/badge/Apache_Kafka-eventos-231F20?logo=apachekafka&logoColor=white" alt="Apache Kafka">
   <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
-  <img src="https://img.shields.io/badge/pruebas-9_aprobadas-2EAD33" alt="9 pruebas">
+  <img src="https://img.shields.io/badge/pruebas-10_aprobadas-2EAD33" alt="10 pruebas">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-blue" alt="MIT"></a>
 </p>
 
@@ -72,12 +72,19 @@ demostración y lo informa explícitamente.
 
 ## Capturas
 
-Las capturas salen del build real de React contra datos ficticios. No contienen
-clientes, tarjetas ni operaciones reales.
+Cada opción del menú abre una vista funcional distinta. Las diez capturas salen
+del mismo build de React usando `?view=<0..4>&theme=<light|dark>` y datos
+sintéticos; no contienen clientes, tarjetas ni operaciones reales.
 
-| Escritorio | Móvil |
-|---|---|
-| <img src="docs/screenshots/dashboard-desktop.png" alt="OrderFlow escritorio" width="620"> | <img src="docs/screenshots/dashboard-mobile.png" alt="OrderFlow móvil" width="230"> |
+| Pantalla | Claro | Oscuro |
+|---|---|---|
+| Centro de control | ![Centro de control claro](docs/screenshots/01-centro-control-light.png) | ![Centro de control oscuro](docs/screenshots/01-centro-control-dark.png) |
+| Pedidos | ![Pedidos claro](docs/screenshots/02-pedidos-light.png) | ![Pedidos oscuro](docs/screenshots/02-pedidos-dark.png) |
+| Inventario | ![Inventario claro](docs/screenshots/03-inventario-light.png) | ![Inventario oscuro](docs/screenshots/03-inventario-dark.png) |
+| Pagos | ![Pagos claro](docs/screenshots/04-pagos-light.png) | ![Pagos oscuro](docs/screenshots/04-pagos-dark.png) |
+| Fulfillment | ![Fulfillment claro](docs/screenshots/05-fulfillment-light.png) | ![Fulfillment oscuro](docs/screenshots/05-fulfillment-dark.png) |
+
+<p align="center"><img src="docs/screenshots/dashboard-mobile.png" alt="Centro de control móvil" width="230"></p>
 
 ---
 
@@ -221,9 +228,12 @@ La misma secuencia se ejecuta en GitHub Actions sobre `main` y `develop`.
 
 ## Flujo de trabajo con Git
 
-El historial aplica GitFlow real: `main` contiene releases, `develop`
-integra lo terminado y los cambios entran mediante ramas con merges
-`--no-ff`. Cada versión liberada tiene tag.
+El historial aplica GitFlow real: cada cambio nace desde `develop`, se integra
+con `merge --no-ff`, pasa por una rama `release/*`, llega a `main` con tag y
+regresa a `develop`. Los hotfix urgentes nacen de `main` y también se reintegran.
+
+Este es el historial real del repositorio hasta `v0.4.0`, no un ejemplo de
+cuatro cajas:
 
 <p align="center">
   <img src="diagrams/rendered/gitflow.svg" alt="GitFlow de OrderFlow" width="760">
@@ -231,12 +241,12 @@ integra lo terminado y los cambios entran mediante ramas con merges
 
 | Rama | Responsabilidad | Ejemplos del repositorio |
 |---|---|---|
-| `main` | Versiones demostrables | `v0.1.0` a `v0.3.1` |
-| `develop` | Integración de lo terminado | próxima versión |
-| `feature/*` | Capacidad aislada | payment saga, fulfillment, observabilidad |
-| `docs/*` | Presentación y documentación | portfolio presentation |
-| `fix/*` / `hotfix/*` | Corrección normal o urgente | metadata, CI Linux |
-| `release/*` | Estabilización de versión | `release/0.3.0` |
+| `main` | Versiones demostrables | `v0.1.0` a `v0.4.0` |
+| `develop` | Integración y CI | recibe todos los merges de retorno |
+| `feature/*` | Capacidad aislada | sagas, observabilidad, consola multivista |
+| `docs/*` | Evidencia verificable | capturas completas y GitFlow |
+| `fix/*` / `hotfix/*` | Corrección normal o urgente | metadata y CI Linux |
+| `release/*` | Estabilización, tag y merge back | `release/0.4.0` |
 
 Los mensajes usan Conventional Commits: `feat:`, `fix:`, `test:`,
 `docs:` y `chore:`.
