@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 - 2026-08-13
+
+- Restore executable permission for the Gradle wrapper on Linux runners.
+- Upgrade GitHub Actions to their Node 24 compatible major versions.
+
 ## 0.3.0 - 2026-08-12
 
 - Responsive React 19 operations console with real API health and demo mode.
