@@ -1,80 +1,141 @@
-# OrderFlow Event Platform
+<p align="center">
+  <img src="docs/screenshots/dashboard-desktop.png" alt="Consola de operaciones de OrderFlow" width="820">
+</p>
 
-## Objetivo del proyecto
+<h1 align="center">OrderFlow Event Platform</h1>
 
-Demostrar una plataforma Full Stack de comercio omnicanal capaz de coordinar
-pedidos, inventario, pagos y despacho mediante microservicios Java 21, eventos
-Kafka, consistencia eventual e idempotencia. La consola React permite observar
-la saga, sus métricas y compensaciones desde una interfaz responsiva.
+<p align="center"><i>Pedidos omnicanal coordinados mediante microservicios,
+eventos Kafka, una saga distribuida y una consola operativa en tiempo real.</i></p>
 
-## Evidencia visual
+<p align="center">
+  <a href="https://github.com/danielyatacoblas/orderflow-event-platform/actions/workflows/ci.yml"><img src="https://github.com/danielyatacoblas/orderflow-event-platform/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white" alt="Java 21">
+  <img src="https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot&logoColor=white" alt="Spring Boot 4.1">
+  <img src="https://img.shields.io/badge/Apache_Kafka-eventos-231F20?logo=apachekafka&logoColor=white" alt="Apache Kafka">
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19">
+  <img src="https://img.shields.io/badge/pruebas-9_aprobadas-2EAD33" alt="9 pruebas">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-blue" alt="MIT"></a>
+</p>
 
-![Consola de operaciones OrderFlow](docs/screenshots/dashboard-desktop.png)
+---
 
-| Arquitectura | Flujo funcional | GitFlow |
-|---|---|---|
-| ![Arquitectura](diagrams/rendered/architecture.svg) | ![Flujo](diagrams/rendered/flow.svg) | ![GitFlow](diagrams/rendered/gitflow.svg) |
+## Qué es
 
-También se incluye la [captura móvil](docs/screenshots/dashboard-mobile.png) y
-la fuente reproducible de cada diagrama en [diagrams](diagrams).
+Una tienda que recibe pedidos por web, aplicación móvil y atención presencial
+no puede descontar stock, cobrar y despachar como si todo viviera en una única
+transacción. Si el pago falla después de reservar inventario, alguien debe
+liberarlo; si Kafka entrega un mensaje dos veces, el pedido no puede cobrarse
+dos veces.
 
-## Consola web
+**OrderFlow modela ese problema completo.** Cinco aplicaciones Java separan
+gateway, pedidos, inventario, pagos y fulfillment. Cada servicio conserva sus
+datos, publica cambios mediante transactional outbox y participa en una saga
+coreografiada con operaciones idempotentes y compensación.
+
+---
+
+## Probar la consola sin credenciales
+
+No hace falta iniciar Java, PostgreSQL ni Kafka para revisar la experiencia
+visual. La consola identifica que la API está desconectada y conserva un
+conjunto de datos sintéticos para explorar métricas, estados y el recorrido de
+la saga.
 
 ```bash
-cd frontend
+git clone https://github.com/danielyatacoblas/orderflow-event-platform.git
+cd orderflow-event-platform/frontend
 npm ci
 npm run dev
 ```
 
-Vite publica la consola en `http://localhost:5173` y redirige las llamadas al
-gateway `http://localhost:8080`. Si el backend no está iniciado, la interfaz
-lo indica y conserva fixtures sintéticos para la demostración visual.
+Abrir `http://localhost:5173`. El botón principal intenta crear un pedido
+real; si el gateway no está levantado, la interfaz permanece en modo
+demostración y lo informa explícitamente.
 
-Java 21 and Spring Boot platform for omnichannel order orchestration, part of
-the eight-project Java portfolio. Flutter remains intentionally postponed.
+---
 
-## Current status
+## Funcionalidades
 
-The executable Java backend MVP demonstrates:
+1. **Creación idempotente de pedidos** mediante `Idempotency-Key`.
+2. **Reserva de inventario** con bloqueo pesimista y consumidor Kafka
+   idempotente.
+3. **Autorización de crédito** en una base independiente del servicio de pagos.
+4. **Saga coreografiada** desde `OrderCreated` hasta fulfillment.
+5. **Compensación automática** que devuelve stock cuando el pago es rechazado.
+6. **Transactional outbox** para no separar el commit de negocio de la
+   publicación del evento.
+7. **Gateway público** con routing estable y métricas Prometheus.
+8. **Consola React responsiva** con salud de API, KPIs, actividad y operaciones.
+9. **Contratos de eventos versionados** compartidos sin compartir el dominio.
 
-- Multi-project Gradle build with a reproducible Java 21 toolchain.
-- Spring Boot 4.1 and PostgreSQL with Flyway migrations.
-- `POST /api/v1/orders` and `GET /api/v1/orders/{id}`.
-- Inventory administration through `PUT` and `GET /api/v1/inventory/{sku}`.
-- Idempotent create requests through the `Idempotency-Key` header.
-- Order and outbox event persisted in the same transaction.
-- `OrderCreated` publication to Apache Kafka through an outbox relay.
-- Idempotent inventory consumption, pessimistic stock locking and a second
-  transactional outbox for `InventoryReserved`/`InventoryRejected`.
-- Choreographed order saga: inventory reservation, payment authorization and
-  payment rejection with asynchronous inventory compensation.
-- Independent `payment-service` database with pessimistic credit locking,
-  idempotent consumption and payment outbox.
-- Idempotent fulfillment creation with a unique tracking code and final
-  `FULFILLED` order transition.
-- Spring Cloud Gateway Server Web MVC on port `8080`, using the release train
-  compatible with Spring Boot 4.1.
-- Prometheus metrics from the gateway and every business service.
-- Hexagonal boundaries between use cases, domain and persistence adapters.
-- Shared versioned event contracts, unit/integration tests, health endpoints,
-  Docker Compose and CI.
+---
 
-OIDC, deployment manifests and la separación en micro-frontends desplegables
-de forma independiente quedan como incrementos de endurecimiento productivo.
+## Capturas
 
-## Requirements
+Las capturas salen del build real de React contra datos ficticios. No contienen
+clientes, tarjetas ni operaciones reales.
 
-- Java 17 or newer to launch Gradle. The wrapper downloads a Java 21 toolchain
-  into the Gradle user cache when JDK 21 is not installed.
-- Docker Desktop for PostgreSQL and Kafka.
+| Escritorio | Móvil |
+|---|---|
+| <img src="docs/screenshots/dashboard-desktop.png" alt="OrderFlow escritorio" width="620"> | <img src="docs/screenshots/dashboard-mobile.png" alt="OrderFlow móvil" width="230"> |
 
-No global Maven or Gradle installation is required after the wrapper exists.
+---
 
-## Run locally
+## Arquitectura
+
+<p align="center">
+  <img src="diagrams/rendered/architecture.svg" alt="Arquitectura de OrderFlow" width="850">
+</p>
+
+Cada servicio tiene límites hexagonales entre dominio, casos de uso y
+adaptadores. PostgreSQL y Kafka no forman parte del núcleo de negocio; son
+detalles reemplazables detrás de puertos.
+
+### Recorrido de un pedido
+
+<p align="center">
+  <img src="diagrams/rendered/flow.svg" alt="Saga de un pedido" width="850">
+</p>
+
+Las fuentes Mermaid están en [`diagrams/`](diagrams) y se regeneran con:
+
+```powershell
+pwsh scripts/render-diagrams.ps1
+```
+
+---
+
+## Decisiones de diseño
+
+- **Outbox por servicio.** El evento solo existe si el cambio de negocio quedó
+  confirmado; el relay puede reintentarlo sin inventar estados.
+- **Consumidores idempotentes.** Cada evento procesado se registra antes de
+  producir un nuevo efecto, porque Kafka ofrece redelivery por diseño.
+- **Consistencia eventual visible.** El pedido expresa estados intermedios en
+  vez de fingir una transacción distribuida.
+- **Compensación explícita.** Un pago rechazado publica un hecho y el inventario
+  libera la reserva; no hay rollback mágico entre bases.
+- **Base por servicio.** Inventario, pagos y fulfillment pueden evolucionar sin
+  consultar tablas ajenas.
+- **Gateway sin lógica de dominio.** Expone rutas y observabilidad, pero no toma
+  decisiones de pedidos.
+
+El razonamiento completo vive en los [ADR](docs/README.md).
+
+---
+
+## Ejecución completa
+
+### Requisitos
+
+- Java 21; el wrapper puede descargar el toolchain.
+- Docker Desktop con Compose.
+- Node.js 24 para la consola.
+
+### Infraestructura y backend
 
 ```bash
-docker compose up -d postgres inventory-postgres payment-postgres \
-  fulfillment-postgres kafka
+docker compose up -d postgres inventory-postgres payment-postgres +  fulfillment-postgres kafka
 ./gradlew :services:order-service:bootRun
 ./gradlew :services:inventory-service:bootRun
 ./gradlew :services:payment-service:bootRun
@@ -82,72 +143,137 @@ docker compose up -d postgres inventory-postgres payment-postgres \
 ./gradlew :services:api-gateway:bootRun
 ```
 
-On Windows PowerShell use `gradlew.bat`.
+En Windows usar `gradlew.bat`. Los puertos son:
 
-Create an order:
+| Componente | Puerto |
+|---|---:|
+| API Gateway | `8080` |
+| Order Service | `8081` |
+| Inventory Service | `8082` |
+| Payment Service | `8083` |
+| Fulfillment Service | `8084` |
+| Kafka | `9092` |
 
-```bash
-curl -i http://localhost:8080/api/v1/orders \
-  -H "Content-Type: application/json" \
-  -H "Idempotency-Key: demo-order-001" \
-  -d '{
-    "customerId": "a8058f91-bdeb-4bd7-b054-3c069d6e7d16",
-    "lines": [
-      {"sku": "SKU-PORTFOLIO", "quantity": 2, "unitPrice": 19.90}
-    ]
-  }'
-```
-
-Before creating it, load stock through the inventory service on port `8082`:
+### Preparar una operación
 
 ```bash
-curl -X PUT http://localhost:8082/api/v1/inventory/SKU-PORTFOLIO \
-  -H "Content-Type: application/json" \
-  -d '{"available":10}'
+curl -X PUT http://localhost:8082/api/v1/inventory/SKU-PORTFOLIO +  -H "Content-Type: application/json" -d '{"available":10}'
+
+curl -X PUT http://localhost:8083/api/v1/payments/accounts/a8058f91-bdeb-4bd7-b054-3c069d6e7d16 +  -H "Content-Type: application/json" -d '{"availableCredit":100.00}'
+
+curl -X POST http://localhost:8080/api/v1/orders +  -H "Content-Type: application/json" +  -H "Idempotency-Key: demo-order-001" +  -d '{"customerId":"a8058f91-bdeb-4bd7-b054-3c069d6e7d16","lines":[{"sku":"SKU-PORTFOLIO","quantity":2,"unitPrice":19.90}]}'
 ```
 
-Load available credit for the customer through the payment service on port
-`8083`:
+Repetir la última llamada devuelve el mismo pedido: no duplica orden, outbox,
+reserva ni cobro.
+
+---
+
+## Pruebas
 
 ```bash
-curl -X PUT \
-  http://localhost:8083/api/v1/payments/accounts/a8058f91-bdeb-4bd7-b054-3c069d6e7d16 \
-  -H "Content-Type: application/json" \
-  -d '{"availableCredit":100.00}'
+./gradlew clean test                 # 8 pruebas Java
+cd frontend
+npm ci
+npm test                             # prueba de componente y modo degradado
+npm run build                        # TypeScript + build de producción
 ```
 
-Retrying the same request returns the existing order and does not insert a
-second outbox event. The inventory consumer reserves the stock once even if
-Kafka redelivers the event.
+O ejecutar toda la verificación desde PowerShell:
 
-## Verify
-
-```bash
-./gradlew clean test
+```powershell
+pwsh scripts/verify.ps1
 ```
 
-## Repository map
+La misma secuencia se ejecuta en GitHub Actions sobre `main` y `develop`.
+
+---
+
+## Comandos
+
+| Comando | Qué verifica o inicia |
+|---|---|
+| `docker compose up -d` | PostgreSQL independientes y Kafka |
+| `./gradlew clean test` | Suite Java completa |
+| `npm run dev` | Consola con proxy al gateway |
+| `npm test` | Render, contenido y fallback sin API |
+| `npm run build` | Build React/TypeScript de producción |
+| `pwsh scripts/verify.ps1` | Backend, frontend y build en una pasada |
+| `pwsh scripts/render-diagrams.ps1` | SVG y PNG desde Mermaid |
+
+---
+
+## Stack
+
+| Capa | Tecnología |
+|---|---|
+| Backend | Java 21, Spring Boot 4.1 |
+| Entrada | Spring Cloud Gateway Server Web MVC |
+| Mensajería | Apache Kafka, transactional outbox |
+| Persistencia | PostgreSQL, Flyway, JPA |
+| Arquitectura | Microservicios, hexagonal, saga coreografiada |
+| Observabilidad | Actuator, Prometheus |
+| Interfaz | React 19, TypeScript 7, Vite 8 |
+| Pruebas | JUnit, Spring Boot Test, Testcontainers, Vitest |
+| Entorno | Docker Compose, Gradle Wrapper, GitHub Actions |
+
+---
+
+## Flujo de trabajo con Git
+
+El historial aplica GitFlow real: `main` contiene releases, `develop`
+integra lo terminado y los cambios entran mediante ramas con merges
+`--no-ff`. Cada versión liberada tiene tag.
+
+<p align="center">
+  <img src="diagrams/rendered/gitflow.svg" alt="GitFlow de OrderFlow" width="760">
+</p>
+
+| Rama | Responsabilidad | Ejemplos del repositorio |
+|---|---|---|
+| `main` | Versiones demostrables | `v0.1.0` a `v0.3.1` |
+| `develop` | Integración de lo terminado | próxima versión |
+| `feature/*` | Capacidad aislada | payment saga, fulfillment, observabilidad |
+| `docs/*` | Presentación y documentación | portfolio presentation |
+| `fix/*` / `hotfix/*` | Corrección normal o urgente | metadata, CI Linux |
+| `release/*` | Estabilización de versión | `release/0.3.0` |
+
+Los mensajes usan Conventional Commits: `feat:`, `fix:`, `test:`,
+`docs:` y `chore:`.
+
+---
+
+## Estructura
 
 ```text
-contracts/                Shared immutable Kafka event contracts
-services/order-service/   Order API and OrderCreated publisher
-services/inventory-service/ Inventory API and idempotent reservation consumer
-services/payment-service/ Credit authorization and payment event publisher
-services/fulfillment-service/ Dispatch creation and tracking
-services/api-gateway/      Public routing and Prometheus endpoint
-docs/adr/                 Architecture decisions
-docs/backlog/             Evidence-based Java roadmap
-.github/workflows/        CI checks
-compose.yaml              Local PostgreSQL databases and Apache Kafka
+orderflow-event-platform/
+├── contracts/                    # Contratos Kafka versionados
+├── services/
+│   ├── api-gateway/              # Entrada pública y métricas
+│   ├── order-service/            # Pedido y outbox OrderCreated
+│   ├── inventory-service/        # Stock, reserva y compensación
+│   ├── payment-service/          # Crédito y autorización
+│   └── fulfillment-service/      # Despacho y tracking
+├── frontend/                     # Consola React y prueba Vitest
+├── docs/
+│   ├── adr/                      # Decisiones de arquitectura
+│   ├── backlog/                  # Roadmap técnico
+│   └── screenshots/              # Evidencia desktop/móvil
+├── diagrams/                     # Mermaid más SVG/PNG
+├── scripts/                      # Verificación y render reproducible
+├── compose.yaml                  # Kafka y bases locales
+└── .github/workflows/ci.yml      # CI backend + frontend
 ```
 
-## GitFlow
+---
 
-- `main`: demonstrable releases.
-- `develop`: integration for the next increment.
-- `feature/*`: short-lived implementation branches.
-- `release/*` and `hotfix/*`: stabilization and production fixes.
+## Autor
 
-Tag `v0.1.0` records the initial order-service baseline. Event-driven increments
-are integrated into `develop` through `feature/*` branches before the next
-release is cut.
+[Daniel Yataco Blas](https://github.com/danielyatacoblas) — diseño,
+implementación, pruebas, documentación y evolución del proyecto.
+
+---
+
+## Licencia
+
+[MIT](LICENSE) · Daniel Yataco Blas
